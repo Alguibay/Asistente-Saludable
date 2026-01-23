@@ -76,6 +76,49 @@
   --shadow-glow: 0 0 20px rgba(16, 185, 129, 0.3);
 }
 
+/* === Light Mode === */
+[data-theme="light"] {
+  /* Override dark colors */
+  --dark-950: #f8fafc;
+  --dark-900: #f1f5f9;
+  --dark-800: #e2e8f0;
+  --dark-700: #cbd5e1;
+  --dark-600: #64748b;
+
+  /* Glassmorphism - Light */
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] body {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 50%, #d1fae5 100%);
+  color: #1e293b;
+}
+
+[data-theme="light"] .glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .glass-card:hover {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+[data-theme="light"] .bottom-nav {
+  background: rgba(255, 255, 255, 0.95);
+  border-top-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .nav-item {
+  color: #64748b;
+}
+
+[data-theme="light"] .nav-item:hover,
+[data-theme="light"] .nav-item.active {
+  color: var(--primary-600);
+  background: rgba(16, 185, 129, 0.15);
+}
+
 /* === Base Styles === */
 * {
   margin: 0;
@@ -99,7 +142,12 @@ body {
 }
 
 /* === Typography === */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-display);
   font-weight: 700;
   line-height: 1.2;
@@ -221,8 +269,13 @@ h1, h2, h3, h4, h5, h6 {
 
 /* === Water Glass Animation === */
 @keyframes fillWater {
-  0% { transform: translateY(100%); }
-  100% { transform: translateY(0); }
+  0% {
+    transform: translateY(100%);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
 }
 
 .water-fill {
@@ -231,13 +284,27 @@ h1, h2, h3, h4, h5, h6 {
 
 /* === Celebration Animation === */
 @keyframes celebrate {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.1);
+  }
 }
 
 @keyframes confetti {
-  0% { opacity: 1; transform: translateY(0) rotate(0deg); }
-  100% { opacity: 0; transform: translateY(-100px) rotate(720deg); }
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-100px) rotate(720deg);
+  }
 }
 
 .celebrate {
@@ -246,13 +313,27 @@ h1, h2, h3, h4, h5, h6 {
 
 /* === Sleep Toggle Animation === */
 @keyframes sunRise {
-  0% { transform: translateY(20px); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
+  0% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 @keyframes moonSet {
-  0% { transform: translateY(0); opacity: 1; }
-  100% { transform: translateY(-20px); opacity: 0; }
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
 }
 
 .sun-rise {
@@ -265,9 +346,12 @@ h1, h2, h3, h4, h5, h6 {
 
 /* === Pulse Animation === */
 @keyframes pulse-glow {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
   }
+
   50% {
     box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
   }
@@ -386,20 +470,23 @@ h1, h2, h3, h4, h5, h6 {
 
 /* === Loading States === */
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--dark-700) 25%,
-    var(--dark-600) 50%,
-    var(--dark-700) 75%
-  );
+  background: linear-gradient(90deg,
+      var(--dark-700) 25%,
+      var(--dark-600) 50%,
+      var(--dark-700) 75%);
   background-size: 200% 100%;
   animation: skeleton-loading 1.5s infinite;
   border-radius: var(--radius-md);
 }
 
 @keyframes skeleton-loading {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* === Mobile Optimizations === */
@@ -408,7 +495,7 @@ h1, h2, h3, h4, h5, h6 {
     --spacing-md: 12px;
     --spacing-lg: 16px;
   }
-  
+
   .bento-grid {
     grid-template-columns: 1fr;
   }
@@ -416,6 +503,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* === Animations Performance === */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

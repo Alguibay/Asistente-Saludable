@@ -1,9 +1,20 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { User, Settings, LogOut, Bell, Moon, Sun, Target, Shield, HelpCircle } from 'lucide-react';
+import { useUserStore } from '@/stores/useUserStore';
+import { Toggle } from '@/components/ui/Toggle';
+import { UserModal } from '@/components/ui/UserModal';
 
 export default function ProfilePage() {
+    const { profile, preferences, goals, updateProfile, setDarkMode, setNotifications } = useUserStore();
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const handleSaveProfile = (data: { name: string; email: string; avatar: string }) => {
+        updateProfile(data);
+    };
+
     return (
         <div className="container">
             <header className="mb-6">
@@ -28,8 +39,9 @@ export default function ProfilePage() {
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="glass-card flex items-center gap-4 mb-6"
+                className="glass-card flex items-center gap-4 mb-6 cursor-pointer"
                 style={{ borderColor: 'rgba(16, 185, 129, 0.3)' }}
+                onClick={() => setIsModalOpen(true)}
             >
                 <div
                     className="w-20 h-20 rounded-full flex items-center justify-center text-3xl"
@@ -37,18 +49,22 @@ export default function ProfilePage() {
                         background: 'linear-gradient(135deg, var(--primary-500), var(--primary-600))',
                     }}
                 >
-                    👤
+                    {profile.avatar}
                 </div>
                 <div className="flex-1">
-                    <h2 className="text-xl font-bold">Usuario Demo</h2>
+                    <h2 className="text-xl font-bold">{profile.name}</h2>
                     <p className="text-sm" style={{ color: 'var(--dark-600)' }}>
-                        usuario@demo.com
+                        {profile.email || 'Toca para configurar tu perfil'}
                     </p>
                     <button
                         className="mt-2 text-sm font-medium"
                         style={{ color: 'var(--primary-400)' }}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setIsModalOpen(true);
+                        }}
                     >
-                        Conectar con Google →
+                        {profile.isRegistered ? 'Editar perfil →' : 'Configurar perfil →'}
                     </button>
                 </div>
             </motion.div>
@@ -69,15 +85,15 @@ export default function ProfilePage() {
                     <div className="space-y-2">
                         <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
                             <span>Calorías diarias</span>
-                            <span className="font-bold" style={{ color: 'var(--accent-400)' }}>2000 kcal</span>
+                            <span className="font-bold" style={{ color: 'var(--accent-400)' }}>{goals.dailyCalories} kcal</span>
                         </div>
                         <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
                             <span>Vasos de agua</span>
-                            <span className="font-bold" style={{ color: 'var(--water-400)' }}>8 vasos</span>
+                            <span className="font-bold" style={{ color: 'var(--water-400)' }}>{goals.dailyWaterGlasses} vasos</span>
                         </div>
                         <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
                             <span>Horas de sueño</span>
-                            <span className="font-bold" style={{ color: 'var(--sleep-400)' }}>8 horas</span>
+                            <span className="font-bold" style={{ color: 'var(--sleep-400)' }}>{goals.dailySleepHours} horas</span>
                         </div>
                     </div>
                 </div>
@@ -94,28 +110,24 @@ export default function ProfilePage() {
                                 <Bell size={18} style={{ color: 'var(--dark-600)' }} />
                                 <span>Notificaciones</span>
                             </div>
-                            <div
-                                className="w-12 h-6 rounded-full p-1 cursor-pointer"
-                                style={{ backgroundColor: 'var(--primary-500)' }}
-                            >
-                                <div
-                                    className="w-4 h-4 rounded-full bg-white ml-auto"
-                                />
-                            </div>
+                            <Toggle
+                                enabled={preferences.notifications}
+                                onChange={setNotifications}
+                            />
                         </div>
                         <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
                             <div className="flex items-center gap-3">
-                                <Moon size={18} style={{ color: 'var(--dark-600)' }} />
+                                {preferences.darkMode ? (
+                                    <Moon size={18} style={{ color: 'var(--dark-600)' }} />
+                                ) : (
+                                    <Sun size={18} style={{ color: 'var(--accent-400)' }} />
+                                )}
                                 <span>Modo oscuro</span>
                             </div>
-                            <div
-                                className="w-12 h-6 rounded-full p-1 cursor-pointer"
-                                style={{ backgroundColor: 'var(--primary-500)' }}
-                            >
-                                <div
-                                    className="w-4 h-4 rounded-full bg-white ml-auto"
-                                />
-                            </div>
+                            <Toggle
+                                enabled={preferences.darkMode}
+                                onChange={setDarkMode}
+                            />
                         </div>
                     </div>
                 </div>
@@ -153,6 +165,16 @@ export default function ProfilePage() {
                     Hecho con ❤️ para tu salud
                 </p>
             </motion.div>
+
+            {/* User Modal */}
+            <UserModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                currentName={profile.name}
+                currentEmail={profile.email}
+                currentAvatar={profile.avatar}
+                onSave={handleSaveProfile}
+            />
         </div>
     );
 }

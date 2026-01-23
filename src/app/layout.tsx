@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit, Inter } from "next/font/google";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -52,8 +53,10 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className="antialiased" suppressHydrationWarning>
-        <main>{children}</main>
-        <BottomNav />
+        <ThemeProvider>
+          <main>{children}</main>
+          <BottomNav />
+        </ThemeProvider>
       </body>
     </html>
   );
