@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { sleepSync } from '@/lib/sync';
 
 export interface SleepEntry {
     id: string;
@@ -15,11 +16,13 @@ interface SleepState {
     entries: SleepEntry[];
     dailyGoal: number; // hours
     isAwake: boolean;
+    isSyncing: boolean;
     toggleSleep: () => void;
     setQuality: (date: string, quality: 1 | 2 | 3 | 4 | 5) => void;
     getTodayEntry: () => SleepEntry | undefined;
     getLastNightSleep: () => SleepEntry | undefined;
     getWeeklyAverage: () => number;
+    syncWithServer: () => Promise<void>;
 }
 
 const getTodayDate = () => new Date().toISOString().split('T')[0];
@@ -35,6 +38,7 @@ export const useSleepStore = create<SleepState>()(
             entries: [],
             dailyGoal: 8,
             isAwake: true,
+            isSyncing: false,
 
             getTodayEntry: () => {
                 const today = getTodayDate();
@@ -55,6 +59,7 @@ export const useSleepStore = create<SleepState>()(
                         // Going to sleep - "Buenas Noches"
                         const existingIndex = state.entries.findIndex(e => e.date === today);
 
+                        let newEntries: SleepEntry[];
                         if (existingIndex >= 0) {
                             const updated = [...state.entries];
                             updated[existingIndex] = {
@@ -62,7 +67,7 @@ export const useSleepStore = create<SleepState>()(
                                 bedtime: now,
                                 isAwake: false,
                             };
-                            return { entries: updated, isAwake: false };
+                            newEntries = updated;
                         } else {
                             const newEntry: SleepEntry = {
                                 id: crypto.randomUUID(),
@@ -73,11 +78,22 @@ export const useSleepStore = create<SleepState>()(
                                 duration: 0,
                                 isAwake: false,
                             };
-                            return { entries: [...state.entries, newEntry], isAwake: false };
+                            newEntries = [...state.entries, newEntry];
                         }
+
+                        // Sync with Supabase
+                        const entry = newEntries.find(e => e.date === today);
+                        if (entry) {
+                            sleepSync.upsertEntry({
+                                bedtime: entry.bedtime,
+                                is_awake: false,
+                                quality: entry.quality,
+                            });
+                        }
+
+                        return { entries: newEntries, isAwake: false };
                     } else {
                         // Waking up - "Buenos Días"
-                        // Find the most recent entry with bedtime but no wakeTime
                         const entries = [...state.entries];
                         const sleepingIndex = entries.findIndex(e => e.bedtime && !e.wakeTime);
 
@@ -94,6 +110,13 @@ export const useSleepStore = create<SleepState>()(
                                     duration,
                                     isAwake: true,
                                 };
+
+                                // Sync with Supabase
+                                sleepSync.upsertEntry({
+                                    wake_time: now,
+                                    duration,
+                                    is_awake: true,
+                                });
                             }
                             return { entries, isAwake: true };
                         }
@@ -108,6 +131,9 @@ export const useSleepStore = create<SleepState>()(
                     const index = entries.findIndex(e => e.date === date);
                     if (index >= 0) {
                         entries[index] = { ...entries[index], quality };
+
+                        // Sync with Supabase
+                        sleepSync.upsertEntry({ quality });
                     }
                     return { entries };
                 });
@@ -119,6 +145,42 @@ export const useSleepStore = create<SleepState>()(
                 if (lastWeek.length === 0) return 0;
                 const totalMinutes = lastWeek.reduce((acc, e) => acc + e.duration, 0);
                 return Math.round(totalMinutes / lastWeek.length / 60 * 10) / 10; // Hours with 1 decimal
+            },
+
+            syncWithServer: async () => {
+                set({ isSyncing: true });
+                try {
+                    const serverEntry = await sleepSync.getTodayEntry();
+                    if (serverEntry) {
+                        const today = getTodayDate();
+                        set((state) => {
+                            const existingIndex = state.entries.findIndex(e => e.date === today);
+                            const updated = [...state.entries];
+
+                            const localEntry: SleepEntry = {
+                                id: serverEntry.id,
+                                date: serverEntry.date,
+                                bedtime: serverEntry.bedtime,
+                                wakeTime: serverEntry.wake_time,
+                                quality: serverEntry.quality as 1 | 2 | 3 | 4 | 5,
+                                duration: serverEntry.duration,
+                                isAwake: serverEntry.is_awake,
+                            };
+
+                            if (existingIndex >= 0) {
+                                updated[existingIndex] = localEntry;
+                            } else {
+                                updated.push(localEntry);
+                            }
+
+                            return { entries: updated, isAwake: serverEntry.is_awake };
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error syncing sleep data:', error);
+                } finally {
+                    set({ isSyncing: false });
+                }
             },
         }),
         {

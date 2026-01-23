@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { mealSync } from '@/lib/sync';
 
 export interface MealEntry {
     id: string;
@@ -18,12 +19,14 @@ export interface MealEntry {
 interface MealState {
     entries: MealEntry[];
     dailyGoal: number;
+    isSyncing: boolean;
     addMeal: (meal: Omit<MealEntry, 'id' | 'date' | 'time'>) => void;
     removeMeal: (id: string) => void;
     getTodayMeals: () => MealEntry[];
     getTodayCalories: () => number;
     getTodayMacros: () => { protein: number; carbs: number; fat: number };
     analyzePhoto: (photoData: string) => Promise<Partial<MealEntry>>;
+    syncWithServer: () => Promise<void>;
 }
 
 const getTodayDate = () => new Date().toISOString().split('T')[0];
@@ -33,6 +36,7 @@ export const useMealStore = create<MealState>()(
         (set, get) => ({
             entries: [],
             dailyGoal: 2000,
+            isSyncing: false,
 
             getTodayMeals: () => {
                 const today = getTodayDate();
@@ -60,12 +64,29 @@ export const useMealStore = create<MealState>()(
                     time: new Date().toTimeString().slice(0, 5),
                 };
                 set((state) => ({ entries: [...state.entries, newMeal] }));
+
+                // Sync with Supabase
+                mealSync.addMeal({
+                    date: newMeal.date,
+                    time: newMeal.time,
+                    name: newMeal.name,
+                    meal_type: newMeal.mealType,
+                    calories: newMeal.calories,
+                    protein: newMeal.protein,
+                    carbs: newMeal.carbs,
+                    fat: newMeal.fat,
+                    photo_url: newMeal.photoUrl || null,
+                    notes: newMeal.notes || null,
+                });
             },
 
             removeMeal: (id: string) => {
                 set((state) => ({
                     entries: state.entries.filter(e => e.id !== id),
                 }));
+
+                // Sync with Supabase
+                mealSync.deleteMeal(id);
             },
 
             // Mock AI Vision Analysis - In production this would call Gemini/OpenAI Vision API
@@ -87,6 +108,39 @@ export const useMealStore = create<MealState>()(
 
                 // Return random mock food
                 return mockFoods[Math.floor(Math.random() * mockFoods.length)];
+            },
+
+            syncWithServer: async () => {
+                set({ isSyncing: true });
+                try {
+                    const serverMeals = await mealSync.getTodayMeals();
+                    if (serverMeals.length > 0) {
+                        const today = getTodayDate();
+                        set((state) => {
+                            // Keep entries from other days, replace today's with server data
+                            const otherDays = state.entries.filter(e => e.date !== today);
+                            const todayEntries: MealEntry[] = serverMeals.map(m => ({
+                                id: m.id,
+                                date: m.date,
+                                time: m.time,
+                                name: m.name,
+                                mealType: m.meal_type,
+                                calories: m.calories,
+                                protein: m.protein,
+                                carbs: m.carbs,
+                                fat: m.fat,
+                                photoUrl: m.photo_url || undefined,
+                                notes: m.notes || undefined,
+                            }));
+
+                            return { entries: [...otherDays, ...todayEntries] };
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error syncing meal data:', error);
+                } finally {
+                    set({ isSyncing: false });
+                }
             },
         }),
         {
