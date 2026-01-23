@@ -5,9 +5,12 @@ export async function POST(req: Request) {
     try {
         const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 
+        console.log('API Request received. Key configured:', !!apiKey);
+
         if (!apiKey) {
+            console.error('API Key is missing in server environment');
             return NextResponse.json(
-                { error: 'API Key not configured' },
+                { error: 'API Key not configured in server' },
                 { status: 500 }
             );
         }
@@ -66,10 +69,14 @@ export async function POST(req: Request) {
             );
         }
 
-    } catch (error) {
+    } catch (error: any) {
         console.error('Error analyzing image:', error);
         return NextResponse.json(
-            { error: 'Failed to analyze image' },
+            {
+                error: 'Failed to analyze image',
+                details: error.message,
+                stack: error.stack
+            },
             { status: 500 }
         );
     }
