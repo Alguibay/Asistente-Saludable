@@ -92,25 +92,40 @@ export const useMealStore = create<MealState>()(
                 mealSync.deleteMeal(id);
             },
 
-            // Mock AI Vision Analysis - In production this would call Gemini/OpenAI Vision API
+            // Real AI Vision Analysis using Gemini
             analyzePhoto: async (photoData: string): Promise<Partial<MealEntry>> => {
-                // Simulate AI processing delay
-                await new Promise(resolve => setTimeout(resolve, 1500));
+                try {
+                    const response = await fetch('/api/analyze-food', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ image: photoData }),
+                    });
 
-                // Mock responses based on common foods
-                const mockFoods = [
-                    { name: 'Ensalada César', calories: 350, protein: 15, carbs: 20, fat: 25, mealType: 'lunch' as const },
-                    { name: 'Pollo a la Plancha', calories: 280, protein: 35, carbs: 5, fat: 12, mealType: 'lunch' as const },
-                    { name: 'Avena con Frutas', calories: 320, protein: 10, carbs: 55, fat: 8, mealType: 'breakfast' as const },
-                    { name: 'Salmón con Verduras', calories: 420, protein: 38, carbs: 15, fat: 22, mealType: 'dinner' as const },
-                    { name: 'Smoothie Verde', calories: 180, protein: 5, carbs: 35, fat: 3, mealType: 'snack' as const },
-                    { name: 'Arroz con Pollo', calories: 450, protein: 28, carbs: 55, fat: 12, mealType: 'lunch' as const },
-                    { name: 'Huevos Revueltos', calories: 220, protein: 14, carbs: 2, fat: 16, mealType: 'breakfast' as const },
-                    { name: 'Pizza Margherita (2 slices)', calories: 540, protein: 22, carbs: 60, fat: 24, mealType: 'dinner' as const },
-                ];
+                    if (!response.ok) {
+                        throw new Error('Failed to analyze image');
+                    }
 
-                // Return random mock food
-                return mockFoods[Math.floor(Math.random() * mockFoods.length)];
+                    const data = await response.json();
+
+                    // Return the data mapped to Partial<MealEntry>
+                    return {
+                        name: data.name,
+                        calories: data.calories,
+                        protein: data.protein,
+                        carbs: data.carbs,
+                        fat: data.fat,
+                        mealType: data.mealType,
+                    };
+                } catch (error) {
+                    console.error('Error analyzing photo with AI:', error);
+                    // Fallback to mock data or rethrow? 
+                    // Let's rethrow so the UI can show an error or handle it.
+                    // But to be safe for now, if it fails, we might want to return a generic fallback or just empty.
+                    // Actually, rethrowing is better so the user knows 'Key Missing' etc.
+                    throw error;
+                }
             },
 
             searchLibrary: async (query: string) => {
