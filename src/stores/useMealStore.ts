@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { mealSync } from '@/lib/sync';
+import { mealSync, foodSync } from '@/lib/sync';
+import { DbFoodLibrary } from '@/lib/supabase';
 
 export interface MealEntry {
     id: string;
@@ -26,6 +27,8 @@ interface MealState {
     getTodayCalories: () => number;
     getTodayMacros: () => { protein: number; carbs: number; fat: number };
     analyzePhoto: (photoData: string) => Promise<Partial<MealEntry>>;
+    searchLibrary: (query: string) => Promise<DbFoodLibrary[]>;
+    getByBarcode: (barcode: string) => Promise<DbFoodLibrary | null>;
     syncWithServer: () => Promise<void>;
 }
 
@@ -108,6 +111,14 @@ export const useMealStore = create<MealState>()(
 
                 // Return random mock food
                 return mockFoods[Math.floor(Math.random() * mockFoods.length)];
+            },
+
+            searchLibrary: async (query: string) => {
+                return await foodSync.searchFoods(query);
+            },
+
+            getByBarcode: async (barcode: string) => {
+                return await foodSync.getByBarcode(barcode);
             },
 
             syncWithServer: async () => {

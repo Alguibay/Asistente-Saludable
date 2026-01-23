@@ -1,4 +1,4 @@
-import { supabase, DbUser, DbWaterEntry, DbSleepEntry, DbMealEntry } from './supabase';
+import { supabase, DbUser, DbWaterEntry, DbSleepEntry, DbMealEntry, DbFoodLibrary } from './supabase';
 
 // Get or create a device ID for anonymous users
 const getDeviceId = (): string => {
@@ -15,19 +15,55 @@ const getDeviceId = (): string => {
 // ==================== USER SYNC ====================
 export const userSync = {
     async getOrCreateUser(): Promise<DbUser | null> {
+        // 1. First check if we have an authenticated Supabase user
+        const { data: { session } } = await supabase.auth.getSession();
+
+        if (session?.user) {
+            const authUser = session.user;
+
+            // Try to find user in public.users by ID (using the Auth UUID)
+            const { data: existing } = await supabase
+                .from('users')
+                .select('*')
+                .eq('id', authUser.id)
+                .single();
+
+            if (existing) return existing;
+
+            // Create new record for this authenticated user
+            const { data: newUser, error } = await supabase
+                .from('users')
+                .insert({
+                    id: authUser.id,
+                    name: authUser.user_metadata?.full_name || 'Usuario',
+                    email: authUser.email,
+                    avatar: authUser.user_metadata?.avatar_url || '👤',
+                })
+                .select()
+                .single();
+
+            if (error) {
+                console.error('Error creating user record:', error);
+                return null;
+            }
+
+            return newUser;
+        }
+
+        // 2. Fallback to device ID for anonymous users
         const deviceId = getDeviceId();
 
-        // Try to find existing user by device ID stored in email field
-        const { data: existing } = await supabase
+        // Try to find existing anonymous user
+        const { data: existingAnon } = await supabase
             .from('users')
             .select('*')
             .eq('email', `device:${deviceId}`)
             .single();
 
-        if (existing) return existing;
+        if (existingAnon) return existingAnon;
 
-        // Create new user
-        const { data: newUser, error } = await supabase
+        // Create new anonymous user
+        const { data: newAnon, error } = await supabase
             .from('users')
             .insert({
                 name: 'Usuario',
@@ -38,20 +74,21 @@ export const userSync = {
             .single();
 
         if (error) {
-            console.error('Error creating user:', error);
+            console.error('Error creating anonymous user:', error);
             return null;
         }
 
-        return newUser;
+        return newAnon;
     },
 
     async updateUser(updates: Partial<DbUser>): Promise<DbUser | null> {
-        const deviceId = getDeviceId();
+        const user = await this.getOrCreateUser();
+        if (!user) return null;
 
         const { data, error } = await supabase
             .from('users')
             .update({ ...updates, updated_at: new Date().toISOString() })
-            .eq('email', `device:${deviceId}`)
+            .eq('id', user.id)
             .select()
             .single();
 
@@ -234,4 +271,50 @@ export const mealSync = {
 
         return !error;
     },
+};
+// ==================== FOOD LIBRARY SYNC ====================
+export const foodSync = {
+    async searchFoods(query: string): Promise<DbFoodLibrary[]> {
+        const { data, error } = await supabase
+            .from('food_library')
+            .select('*')
+            .ilike('name', `%${query}%`)
+            .limit(10);
+
+        if (error) {
+            console.error('Error searching food library:', error);
+            return [];
+        }
+
+        return data || [];
+    },
+
+    async getByBarcode(barcode: string): Promise<DbFoodLibrary | null> {
+        const { data, error } = await supabase
+            .from('food_library')
+            .select('*')
+            .eq('barcode', barcode)
+            .single();
+
+        if (error && error.code !== 'PGRST116') {
+            console.error('Error fetching food by barcode:', error);
+        }
+
+        return data;
+    },
+
+    async addToLibrary(food: Omit<DbFoodLibrary, 'id' | 'created_at'>): Promise<DbFoodLibrary | null> {
+        const { data, error } = await supabase
+            .from('food_library')
+            .insert(food)
+            .select()
+            .single();
+
+        if (error) {
+            console.error('Error adding to food library:', error);
+            return null;
+        }
+
+        return data;
+    }
 };

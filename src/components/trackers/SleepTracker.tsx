@@ -26,36 +26,38 @@ export function SleepTracker() {
 
     return (
         <motion.div
-            className="tracker-card sleep"
+            className="tracker-card sleep v-stack"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.1 }}
         >
-            <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 rounded-xl" style={{ backgroundColor: 'rgba(139, 92, 246, 0.2)' }}>
-                    <Moon size={24} style={{ color: 'var(--sleep-400)' }} />
-                </div>
-                <div>
-                    <h3 className="text-lg font-semibold">Sueño</h3>
-                    <p className="text-sm" style={{ color: 'var(--dark-600)' }}>
-                        Promedio semanal: {weeklyAvg}h
-                    </p>
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <div className="p-3 rounded-2xl" style={{ backgroundColor: 'rgba(139, 92, 246, 0.15)' }}>
+                        <Moon size={26} style={{ color: 'var(--sleep-400)' }} />
+                    </div>
+                    <div className="v-stack-sm" style={{ gap: '2px' }}>
+                        <h3 className="text-xl font-bold tracking-tight">Sueño</h3>
+                        <p className="text-xs font-bold uppercase tracking-widest opacity-40">
+                            Promedio: {weeklyAvg}h
+                        </p>
+                    </div>
                 </div>
             </div>
 
             {/* Sleep Toggle Button */}
             <motion.button
                 onClick={toggleSleep}
-                className="w-full py-6 rounded-2xl flex flex-col items-center gap-3 relative overflow-hidden"
+                className="w-full py-8 rounded-[32px] flex flex-col items-center gap-4 relative overflow-hidden"
                 style={{
                     background: isAwake
                         ? 'linear-gradient(135deg, var(--sleep-500), var(--sleep-600))'
                         : 'linear-gradient(135deg, var(--accent-500), var(--accent-600))',
                     boxShadow: isAwake
-                        ? '0 4px 20px rgba(139, 92, 246, 0.4)'
-                        : '0 4px 20px rgba(249, 115, 22, 0.4)',
+                        ? '0 12px 30px rgba(139, 92, 246, 0.4)'
+                        : '0 12px 30px rgba(249, 115, 22, 0.4)',
                 }}
-                whileTap={{ scale: 0.98 }}
+                whileTap={{ scale: 0.96 }}
                 transition={{ type: 'spring', stiffness: 400 }}
             >
                 <AnimatePresence mode="wait">
@@ -67,11 +69,11 @@ export function SleepTracker() {
                             exit={{ y: -20, opacity: 0 }}
                             className="flex flex-col items-center"
                         >
-                            <Moon size={40} color="white" />
-                            <span className="text-white text-xl font-bold mt-2">
+                            <Moon size={48} color="white" className="drop-shadow-lg" />
+                            <span className="text-white text-2xl font-black mt-3 tracking-tight">
                                 Buenas Noches 🌙
                             </span>
-                            <span className="text-white/70 text-sm">
+                            <span className="text-white/70 text-sm font-medium">
                                 Toca para ir a dormir
                             </span>
                         </motion.div>
@@ -83,36 +85,38 @@ export function SleepTracker() {
                             exit={{ y: -20, opacity: 0 }}
                             className="flex flex-col items-center"
                         >
-                            <Sun size={40} color="white" />
-                            <span className="text-white text-xl font-bold mt-2">
+                            <Sun size={48} color="white" className="drop-shadow-lg" />
+                            <span className="text-white text-2xl font-black mt-3 tracking-tight">
                                 Buenos Días ☀️
                             </span>
-                            <span className="text-white/70 text-sm">
+                            <span className="text-white/70 text-sm font-medium">
                                 Toca para despertar
                             </span>
                         </motion.div>
                     )}
                 </AnimatePresence>
+
+                {/* Decoration */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 blur-3xl rounded-full -mr-16 -mt-16" />
             </motion.button>
 
             {/* Last Night Stats */}
             {lastNight && lastNight.duration > 0 && (
                 <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="mt-4 p-3 rounded-xl"
-                    style={{ backgroundColor: 'rgba(139, 92, 246, 0.1)' }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-5 rounded-3xl flex items-center justify-between"
+                    style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.05)' }}
                 >
-                    <p className="text-sm" style={{ color: 'var(--dark-600)' }}>
-                        Anoche dormiste:
-                    </p>
-                    <div className="flex justify-between items-center mt-2">
-                        <span className="text-2xl font-bold" style={{ color: 'var(--sleep-400)' }}>
+                    <div className="v-stack-sm" style={{ gap: '2px' }}>
+                        <p className="text-xs font-bold uppercase tracking-widest opacity-40">Anoche dormiste</p>
+                        <span className="text-3xl font-black tracking-tighter" style={{ color: 'var(--sleep-300)' }}>
                             {formatDuration(lastNight.duration)}
                         </span>
-                        <div className="text-right text-sm" style={{ color: 'var(--dark-600)' }}>
-                            <p>{formatTime(lastNight.bedtime)} - {formatTime(lastNight.wakeTime)}</p>
-                        </div>
+                    </div>
+                    <div className="text-right v-stack-sm" style={{ gap: '2px' }}>
+                        <p className="text-xs font-bold" style={{ color: 'var(--dark-600)' }}>Horario</p>
+                        <p className="text-sm font-bold tracking-tight">{formatTime(lastNight.bedtime)} - {formatTime(lastNight.wakeTime)}</p>
                     </div>
                 </motion.div>
             )}

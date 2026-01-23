@@ -60,3 +60,17 @@ export interface DbMealEntry {
     created_at: string;
     updated_at: string;
 }
+
+export interface DbFoodLibrary {
+    id: string;
+    name: string;
+    brand: string | null;
+    barcode: string | null;
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    serving_size: string | null;
+    category: string | null;
+    created_at: string;
+}

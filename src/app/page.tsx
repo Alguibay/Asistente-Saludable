@@ -6,6 +6,8 @@ import { WaterTracker } from '@/components/trackers/WaterTracker';
 import { SleepTracker } from '@/components/trackers/SleepTracker';
 import { MealTracker } from '@/components/trackers/MealTracker';
 import { Sparkles, TrendingUp } from 'lucide-react';
+import { useUserStore } from '@/stores/useUserStore';
+import { OnboardingModal } from '@/components/onboarding/OnboardingModal';
 
 const motivationalMessages = [
   "¡Hoy es un gran día para cuidarte! 💪",
@@ -32,27 +34,27 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="container">
+    <div className="container v-stack-lg">
       {/* Header */}
-      <header className="mb-6">
+      <header>
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center justify-between"
         >
-          <div>
-            <h1 className="text-2xl font-bold text-gradient">
+          <div className="v-stack-sm">
+            <h1 className="text-3xl font-extrabold text-gradient tracking-tight">
               Asistente FIT
             </h1>
-            <p className="text-sm" style={{ color: 'var(--dark-600)' }}>
+            <p className="text-sm font-medium" style={{ color: 'var(--dark-600)' }}>
               {mounted ? currentDate : ''}
             </p>
           </div>
           <motion.div
-            whileHover={{ rotate: 15 }}
-            className="p-3 rounded-2xl glass"
+            whileHover={{ rotate: 15, scale: 1.1 }}
+            className="p-4 rounded-3xl glass-strong shadow-glow"
           >
-            <TrendingUp size={24} style={{ color: 'var(--primary-400)' }} />
+            <TrendingUp size={28} style={{ color: 'var(--primary-400)' }} />
           </motion.div>
         </motion.div>
       </header>
@@ -62,52 +64,59 @@ export default function Home() {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.1 }}
-        className="glass-card mb-6 flex items-center gap-3"
+        className="glass-card relative overflow-hidden flex items-center gap-4"
         style={{
-          background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(16, 185, 129, 0.2))',
-          borderColor: 'rgba(168, 85, 247, 0.3)',
+          background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(16, 185, 129, 0.15))',
+          borderColor: 'rgba(168, 85, 247, 0.2)',
         }}
       >
-        <Sparkles size={28} style={{ color: 'var(--celebrate)' }} />
-        <p className="text-lg font-medium">{message}</p>
+        <div className="p-3 rounded-2xl bg-white/10">
+          <Sparkles size={32} style={{ color: 'var(--celebrate)' }} />
+        </div>
+        <p className="text-xl font-bold tracking-tight leading-tight">{message}</p>
+
+        {/* Subtle glow */}
+        <div className="absolute -right-8 -bottom-8 w-24 h-24 blur-3xl rounded-full opacity-20 bg-purple-500" />
       </motion.div>
 
       {/* Trackers Grid */}
-      <div className="space-y-4">
-        <SleepTracker />
-        <WaterTracker />
-        <MealTracker />
-      </div>
+      <section className="v-stack">
+        <h2 className="text-xs font-bold uppercase tracking-widest opacity-50 ml-1">Tu Seguimiento</h2>
+        <div className="v-stack">
+          <SleepTracker />
+          <WaterTracker />
+          <MealTracker />
+        </div>
+      </section>
 
       {/* Stats Summary */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="mt-6 p-4 glass-card"
+        className="glass-card p-6"
       >
-        <h3 className="font-semibold mb-3">Resumen de hoy</h3>
-        <div className="grid grid-cols-3 gap-3 text-center">
-          <div>
-            <p className="text-2xl font-bold" style={{ color: 'var(--sleep-400)' }}>
-              💤
-            </p>
-            <p className="text-xs" style={{ color: 'var(--dark-600)' }}>Sueño</p>
+        <h3 className="text-lg font-bold mb-5 flex items-center gap-2">
+          <Sparkles size={18} className="text-primary-400" />
+          Resumen de hoy
+        </h3>
+        <div className="grid grid-cols-3 gap-4 text-center">
+          <div className="v-stack-sm p-3 rounded-2xl bg-white/5">
+            <span className="text-3xl">💤</span>
+            <p className="text-xs font-bold uppercase tracking-tighter" style={{ color: 'var(--dark-600)' }}>Sueño</p>
           </div>
-          <div>
-            <p className="text-2xl font-bold" style={{ color: 'var(--water-400)' }}>
-              💧
-            </p>
-            <p className="text-xs" style={{ color: 'var(--dark-600)' }}>Agua</p>
+          <div className="v-stack-sm p-3 rounded-2xl bg-white/5">
+            <span className="text-3xl">💧</span>
+            <p className="text-xs font-bold uppercase tracking-tighter" style={{ color: 'var(--dark-600)' }}>Agua</p>
           </div>
-          <div>
-            <p className="text-2xl font-bold" style={{ color: 'var(--accent-400)' }}>
-              🍽️
-            </p>
-            <p className="text-xs" style={{ color: 'var(--dark-600)' }}>Comidas</p>
+          <div className="v-stack-sm p-3 rounded-2xl bg-white/5">
+            <span className="text-3xl">🍽️</span>
+            <p className="text-xs font-bold uppercase tracking-tighter" style={{ color: 'var(--dark-600)' }}>Comidas</p>
           </div>
         </div>
       </motion.div>
+
+      <OnboardingModal />
     </div>
   );
 }

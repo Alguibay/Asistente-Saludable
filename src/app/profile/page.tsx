@@ -16,8 +16,8 @@ export default function ProfilePage() {
     };
 
     return (
-        <div className="container">
-            <header className="mb-6">
+        <div className="container v-stack-lg">
+            <header>
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -39,17 +39,24 @@ export default function ProfilePage() {
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="glass-card flex items-center gap-4 mb-6 cursor-pointer"
+                className="glass-card flex items-center gap-4 cursor-pointer"
                 style={{ borderColor: 'rgba(16, 185, 129, 0.3)' }}
                 onClick={() => setIsModalOpen(true)}
             >
                 <div
-                    className="w-20 h-20 rounded-full flex items-center justify-center text-3xl"
+                    className="w-20 h-20 rounded-full flex items-center justify-center text-3xl overflow-hidden relative"
                     style={{
-                        background: 'linear-gradient(135deg, var(--primary-500), var(--primary-600))',
+                        background: profile.avatar.startsWith('http') || profile.avatar.startsWith('data:')
+                            ? 'transparent'
+                            : 'linear-gradient(135deg, var(--primary-500), var(--primary-600))',
+                        backgroundColor: profile.avatar.startsWith('http') || profile.avatar.startsWith('data:') ? 'black' : undefined
                     }}
                 >
-                    {profile.avatar}
+                    {profile.avatar.startsWith('http') || profile.avatar.startsWith('data:') ? (
+                        <img src={profile.avatar} alt={profile.name} className="w-full h-full object-cover" />
+                    ) : (
+                        profile.avatar
+                    )}
                 </div>
                 <div className="flex-1">
                     <h2 className="text-xl font-bold">{profile.name}</h2>
@@ -74,7 +81,7 @@ export default function ProfilePage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="space-y-3"
+                className="v-stack"
             >
                 {/* Goals */}
                 <div className="glass-card">
@@ -82,7 +89,7 @@ export default function ProfilePage() {
                         <Target size={18} style={{ color: 'var(--primary-400)' }} />
                         Metas Personales
                     </h3>
-                    <div className="space-y-2">
+                    <div className="v-stack">
                         <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
                             <span>Calorías diarias</span>
                             <span className="font-bold" style={{ color: 'var(--accent-400)' }}>{goals.dailyCalories} kcal</span>
@@ -104,7 +111,7 @@ export default function ProfilePage() {
                         <Settings size={18} style={{ color: 'var(--primary-400)' }} />
                         Preferencias
                     </h3>
-                    <div className="space-y-2">
+                    <div className="v-stack">
                         <div className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
                             <div className="flex items-center gap-3">
                                 <Bell size={18} style={{ color: 'var(--dark-600)' }} />
@@ -134,7 +141,7 @@ export default function ProfilePage() {
 
                 {/* Other Options */}
                 <div className="glass-card">
-                    <div className="space-y-1">
+                    <div className="v-stack-sm">
                         <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition-colors text-left">
                             <Shield size={18} style={{ color: 'var(--dark-600)' }} />
                             <span>Privacidad y seguridad</span>
@@ -143,10 +150,30 @@ export default function ProfilePage() {
                             <HelpCircle size={18} style={{ color: 'var(--dark-600)' }} />
                             <span>Ayuda y soporte</span>
                         </button>
-                        <button className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition-colors text-left" style={{ color: 'var(--error)' }}>
-                            <LogOut size={18} />
-                            <span>Cerrar sesión</span>
-                        </button>
+
+                        {profile.isRegistered ? (
+                            <button
+                                onClick={() => {
+                                    if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+                                        useUserStore.getState().logout();
+                                    }
+                                }}
+                                className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition-colors text-left"
+                                style={{ color: 'var(--error)' }}
+                            >
+                                <LogOut size={18} />
+                                <span>Cerrar sesión</span>
+                            </button>
+                        ) : (
+                            <button
+                                onClick={() => window.location.href = '/login'}
+                                className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white/10 transition-colors text-left font-bold"
+                                style={{ color: 'var(--primary-400)' }}
+                            >
+                                <User size={18} />
+                                <span>Iniciar sesión con Google</span>
+                            </button>
+                        )}
                     </div>
                 </div>
             </motion.div>

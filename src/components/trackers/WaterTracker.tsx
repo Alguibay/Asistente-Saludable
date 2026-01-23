@@ -13,78 +13,80 @@ export function WaterTracker() {
 
     return (
         <motion.div
-            className="tracker-card water"
+            className="tracker-card water v-stack"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
         >
-            <div className="flex items-center gap-3 mb-2">
-                <div className="p-2 rounded-xl" style={{ backgroundColor: 'rgba(14, 165, 233, 0.2)' }}>
-                    <Droplets size={24} style={{ color: 'var(--water-400)' }} />
-                </div>
-                <div>
-                    <h3 className="text-lg font-semibold">Hidratación</h3>
-                    <p className="text-sm" style={{ color: 'var(--dark-600)' }}>
-                        Meta: {currentGoal} vasos
-                    </p>
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <div className="p-3 rounded-2xl" style={{ backgroundColor: 'rgba(14, 165, 233, 0.15)' }}>
+                        <Droplets size={26} style={{ color: 'var(--water-400)' }} />
+                    </div>
+                    <div className="v-stack-sm" style={{ gap: '2px' }}>
+                        <h3 className="text-xl font-bold tracking-tight">Hidratación</h3>
+                        <p className="text-xs font-bold uppercase tracking-widest opacity-40">
+                            Meta: {currentGoal} vasos
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            <div className="flex items-center justify-center gap-6 py-4">
+            <div className="flex items-center justify-around py-2">
                 <motion.button
-                    whileTap={{ scale: 0.9 }}
+                    whileTap={{ scale: 0.85 }}
                     onClick={removeGlass}
-                    className="btn btn-circle btn-secondary"
                     disabled={glasses === 0}
-                    style={{ opacity: glasses === 0 ? 0.5 : 1 }}
+                    className="w-14 h-14 rounded-2xl flex items-center justify-center transition-all bg-white/5 border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
                 >
-                    <Minus size={24} />
+                    <Minus size={24} className="text-white/60" />
                 </motion.button>
 
                 <ProgressRing
                     progress={progress}
-                    size={140}
-                    strokeWidth={10}
-                    color="var(--water-500)"
+                    size={150}
+                    strokeWidth={12}
+                    color="var(--water-400)"
+                    bgColor="rgba(255,255,255,0.05)"
                 >
-                    <div className="text-center">
+                    <div className="text-center v-stack-sm" style={{ gap: '0' }}>
                         <motion.span
                             key={glasses}
-                            initial={{ scale: 1.3 }}
-                            animate={{ scale: 1 }}
-                            className="text-4xl font-bold"
-                            style={{ color: 'var(--water-400)' }}
+                            initial={{ scale: 1.5, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            className="text-5xl font-black tracking-tighter"
+                            style={{ color: 'var(--water-300)' }}
                         >
                             {glasses}
                         </motion.span>
-                        <p className="text-sm" style={{ color: 'var(--dark-600)' }}>
-                            / {currentGoal}
+                        <p className="text-xs font-bold uppercase tracking-widest opacity-40">
+                            Vasos
                         </p>
                     </div>
                 </ProgressRing>
 
                 <motion.button
-                    whileTap={{ scale: 0.9 }}
+                    whileTap={{ scale: 0.85 }}
                     onClick={addGlass}
-                    className="btn btn-circle"
+                    className="w-14 h-14 rounded-2xl flex items-center justify-center transition-all shadow-lg"
                     style={{
                         background: 'linear-gradient(135deg, var(--water-500), var(--water-600))',
-                        boxShadow: '0 4px 14px rgba(14, 165, 233, 0.4)',
+                        boxShadow: '0 8px 20px rgba(14, 165, 233, 0.4)',
                     }}
                 >
-                    <Plus size={24} color="white" />
+                    <Plus size={28} color="white" />
                 </motion.button>
             </div>
 
             {progress >= 100 && (
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="text-center py-2 rounded-lg"
-                    style={{ backgroundColor: 'rgba(34, 197, 94, 0.2)' }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="text-center py-3 rounded-2xl border border-green-500/20"
+                    style={{ background: 'linear-gradient(to right, rgba(34, 197, 94, 0.1), rgba(34, 197, 94, 0.05))' }}
                 >
-                    <span style={{ color: 'var(--success)' }}>
-                        🎉 ¡Meta completada!
+                    <span className="text-sm font-bold" style={{ color: 'var(--success)' }}>
+                        ✨ ¡Súper hidratado! Meta lograda
                     </span>
                 </motion.div>
             )}

@@ -23,8 +23,8 @@ export default function WaterPage() {
     }, [entries, getTodayEntry, getProgress]);
 
     return (
-        <div className="container">
-            <header className="mb-6">
+        <div className="container v-stack-lg">
+            <header>
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -46,7 +46,7 @@ export default function WaterPage() {
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="glass-card flex flex-col items-center py-8 mb-6"
+                className="glass-card flex flex-col items-center py-8"
                 style={{ borderColor: 'rgba(14, 165, 233, 0.3)' }}
             >
                 <ProgressRing
@@ -113,7 +113,7 @@ export default function WaterPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="glass-card mb-6"
+                className="glass-card"
             >
                 <div className="flex items-center gap-3 mb-4">
                     <Target size={20} style={{ color: 'var(--water-400)' }} />

@@ -7,6 +7,12 @@ interface UserProfile {
     email: string;
     avatar: string;
     isRegistered: boolean;
+    gender?: 'male' | 'female' | 'other';
+    age?: number;
+    weight?: number;
+    height?: number;
+    activityLevel?: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
+    goalType?: 'lose' | 'maintain' | 'gain';
 }
 
 interface UserPreferences {
@@ -25,13 +31,16 @@ interface UserState {
     preferences: UserPreferences;
     goals: UserGoals;
     isSyncing: boolean;
+    hasCompletedOnboarding: boolean;
 
     // Actions
     updateProfile: (profile: Partial<UserProfile>) => void;
     setDarkMode: (enabled: boolean) => void;
     setNotifications: (enabled: boolean) => void;
     updateGoals: (goals: Partial<UserGoals>) => void;
+    completeOnboarding: () => void;
     resetUser: () => void;
+    logout: () => Promise<void>;
     syncWithServer: () => Promise<void>;
 }
 
@@ -60,10 +69,11 @@ export const useUserStore = create<UserState>()(
             preferences: defaultPreferences,
             goals: defaultGoals,
             isSyncing: false,
+            hasCompletedOnboarding: false,
 
             updateProfile: (updates) => {
                 set((state) => ({
-                    profile: { ...state.profile, ...updates, isRegistered: true },
+                    profile: { ...state.profile, ...updates },
                 }));
 
                 // Sync with Supabase in background
@@ -72,6 +82,10 @@ export const useUserStore = create<UserState>()(
                     name: profile.name,
                     avatar: profile.avatar,
                 });
+            },
+
+            completeOnboarding: () => {
+                set({ hasCompletedOnboarding: true });
             },
 
             setDarkMode: (enabled) => {
@@ -116,19 +130,29 @@ export const useUserStore = create<UserState>()(
                     profile: defaultProfile,
                     preferences: defaultPreferences,
                     goals: defaultGoals,
+                    hasCompletedOnboarding: false,
                 }),
+
+            logout: async () => {
+                const { supabase } = await import('@/lib/supabase');
+                await supabase.auth.signOut();
+                get().resetUser();
+                await get().syncWithServer();
+            },
 
             syncWithServer: async () => {
                 set({ isSyncing: true });
                 try {
                     const serverUser = await userSync.getOrCreateUser();
                     if (serverUser) {
-                        set({
+                        const isAuth = serverUser.email && !serverUser.email.startsWith('device:');
+                        set((state) => ({
                             profile: {
+                                ...state.profile,
                                 name: serverUser.name,
                                 email: serverUser.email || '',
                                 avatar: serverUser.avatar,
-                                isRegistered: serverUser.name !== 'Usuario',
+                                isRegistered: !!isAuth || serverUser.name !== 'Usuario',
                             },
                             preferences: {
                                 darkMode: serverUser.dark_mode,
@@ -139,7 +163,9 @@ export const useUserStore = create<UserState>()(
                                 dailyWaterGlasses: serverUser.daily_water_goal,
                                 dailySleepHours: serverUser.daily_sleep_goal,
                             },
-                        });
+                            // If user has non-default goals, they probably finished onboarding
+                            hasCompletedOnboarding: state.hasCompletedOnboarding || serverUser.daily_calories_goal !== 2000,
+                        }));
                     }
                 } catch (error) {
                     console.error('Error syncing user data:', error);

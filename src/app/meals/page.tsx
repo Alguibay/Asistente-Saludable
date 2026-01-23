@@ -62,8 +62,8 @@ export default function MealsPage() {
     };
 
     return (
-        <div className="container">
-            <header className="mb-6">
+        <div className="container v-stack-lg">
+            <header>
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -108,7 +108,7 @@ export default function MealsPage() {
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="glass-card flex items-center justify-between mb-6"
+                className="glass-card flex items-center justify-between"
                 style={{ borderColor: 'rgba(249, 115, 22, 0.3)' }}
             >
                 <ProgressRing
@@ -170,7 +170,7 @@ export default function MealsPage() {
                         </p>
                     </div>
                 ) : (
-                    <div className="space-y-3">
+                    <div className="v-stack">
                         {todayMeals.map((meal) => {
                             const Icon = mealTypeIcons[meal.mealType];
                             return (

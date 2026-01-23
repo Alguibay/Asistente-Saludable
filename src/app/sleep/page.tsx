@@ -38,8 +38,8 @@ export default function SleepPage() {
     };
 
     return (
-        <div className="container">
-            <header className="mb-6">
+        <div className="container v-stack-lg">
+            <header>
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -62,7 +62,7 @@ export default function SleepPage() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 onClick={toggleSleep}
-                className="w-full py-10 rounded-3xl flex flex-col items-center gap-4 mb-6"
+                className="w-full py-10 rounded-3xl flex flex-col items-center gap-4"
                 style={{
                     background: isAwake
                         ? 'linear-gradient(135deg, var(--sleep-500), var(--sleep-600))'
@@ -89,7 +89,7 @@ export default function SleepPage() {
             </motion.button>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-2 gap-4">
                 <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -135,7 +135,7 @@ export default function SleepPage() {
                         No hay registros de sueño aún
                     </p>
                 ) : (
-                    <div className="space-y-3">
+                    <div className="v-stack">
                         {completedEntries.map((entry) => (
                             <motion.div
                                 key={entry.id}
