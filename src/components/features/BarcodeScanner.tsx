@@ -72,12 +72,7 @@ export function BarcodeScanner({ onResult, onClose }: BarcodeScannerProps) {
                 <p className="text-white/60 text-sm mt-1">Apunta la cámara al código del producto</p>
             </div>
 
-            {scanError && (
-                <div className="absolute bottom-4 left-4 right-4 p-4 bg-red-500/90 rounded-xl flex items-center gap-3 text-white">
-                    <AlertCircle size={24} />
-                    <p className="text-sm font-medium">{scanError}</p>
-                </div>
-            )}
+
         </div>
     );
 }
