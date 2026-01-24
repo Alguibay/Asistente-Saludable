@@ -80,7 +80,7 @@ export function MealTracker() {
 
     // Helper to resize image
     const resizeImage = (base64Str: string, maxWidth = 800): Promise<string> => {
-        return new Promise((resolve) => {
+        return new Promise((resolve, reject) => {
             const img = new Image();
             img.src = base64Str;
             img.onload = () => {
@@ -97,8 +97,9 @@ export function MealTracker() {
                 canvas.height = height;
                 const ctx = canvas.getContext('2d');
                 ctx?.drawImage(img, 0, 0, width, height);
-                resolve(canvas.toDataURL('image/jpeg', 0.7)); // Compress to JPEG 70%
+                resolve(canvas.toDataURL('image/jpeg', 0.7));
             };
+            img.onerror = () => reject(new Error('Failed to load image for resizing'));
         });
     };
 
@@ -348,7 +349,20 @@ export function MealTracker() {
                                                     </button>
                                                 ))
                                             ) : (
-                                                searchQuery.length > 2 && <p className="text-center opacity-40 py-8">No se encontraron resultados</p>
+                                                searchQuery.length > 2 && (
+                                                    <div className="v-stack-sm p-4 text-center">
+                                                        <p className="opacity-40 mb-4">No se encontraron resultados exactos</p>
+                                                        <button
+                                                            onClick={() => {
+                                                                setAnalyzedMeal({ name: searchQuery, calories: 0, protein: 0, carbs: 0, fat: 0, mealType: 'snack' });
+                                                                setInputMode('ai'); // Switch to editor mode
+                                                            }}
+                                                            className="btn btn-secondary w-full"
+                                                        >
+                                                            Crear "{searchQuery}" manualmente
+                                                        </button>
+                                                    </div>
+                                                )
                                             )}
                                         </div>
                                     </div>
@@ -364,52 +378,79 @@ export function MealTracker() {
                                                 <p className="text-sm opacity-60">Obteniendo información nutricional</p>
                                             </div>
                                         ) : analyzedMeal ? (
-                                            <div className="v-stack-lg animate-in fade-in zoom-in duration-300">
-                                                <div className="flex items-center gap-3 justify-center">
-                                                    <div className="p-2 rounded-xl bg-orange-500/20">
-                                                        <Sparkles size={24} style={{ color: 'var(--celebrate)' }} />
-                                                    </div>
-                                                    <h3 className="text-xl font-bold">Información Nutricional</h3>
+                                            <div className="v-stack-sm animate-in fade-in zoom-in duration-300">
+                                                <div className="flex items-center gap-3 justify-center mb-2">
+                                                    <Sparkles size={18} className="text-celebrate" />
+                                                    <h3 className="text-lg font-bold">Información Nutricional</h3>
                                                 </div>
 
-                                                <div className="p-6 rounded-[32px] text-center v-stack-sm shadow-inner bg-white/5 border border-white/10">
-                                                    <p className="text-[10px] font-bold uppercase tracking-widest opacity-60">Alimento</p>
-                                                    <p className="text-2xl font-black">{analyzedMeal.name}</p>
-                                                    <div className="h-px w-12 bg-white/10 mx-auto my-1" />
-                                                    <div className="flex items-baseline justify-center gap-1">
-                                                        <p className="text-5xl font-black gradient-text bg-gradient-to-br from-orange-400 to-orange-600 bg-clip-text text-transparent">
-                                                            {analyzedMeal.calories}
-                                                        </p>
-                                                        <span className="text-sm uppercase tracking-widest opacity-60 font-bold">kcal</span>
+                                                <div className="v-stack-sm p-4 rounded-2xl bg-white/5 border border-white/10">
+                                                    <div className="v-stack-sm" style={{ gap: '2px' }}>
+                                                        <label className="text-[10px] font-bold uppercase opacity-40 ml-1">Nombre</label>
+                                                        <input
+                                                            type="text"
+                                                            value={analyzedMeal.name || ''}
+                                                            onChange={(e) => setAnalyzedMeal({ ...analyzedMeal, name: e.target.value })}
+                                                            className="bg-white/5 border border-white/10 rounded-xl p-3 font-bold focus:outline-none focus:border-orange-500"
+                                                        />
                                                     </div>
-                                                </div>
 
-                                                <div className="grid grid-cols-3 gap-3">
-                                                    {[
-                                                        { l: 'Prot', v: analyzedMeal.protein, u: 'g' },
-                                                        { l: 'Carbs', v: analyzedMeal.carbs, u: 'g' },
-                                                        { l: 'Grasas', v: analyzedMeal.fat, u: 'g' },
-                                                    ].map((m) => (
-                                                        <div key={m.l} className="p-3 rounded-2xl bg-white/5 border border-white/5 text-center">
-                                                            <p className="text-lg font-bold">{m.v}{m.u}</p>
-                                                            <p className="text-[10px] font-bold uppercase opacity-40">{m.l}</p>
+                                                    <div className="grid grid-cols-2 gap-3 mt-2">
+                                                        <div className="v-stack-sm" style={{ gap: '2px' }}>
+                                                            <label className="text-[10px] font-bold uppercase opacity-40 ml-1">Calorías</label>
+                                                            <input
+                                                                type="number"
+                                                                value={analyzedMeal.calories || ''}
+                                                                onChange={(e) => setAnalyzedMeal({ ...analyzedMeal, calories: parseInt(e.target.value) || 0 })}
+                                                                className="bg-white/5 border border-white/10 rounded-xl p-3 font-bold text-center focus:outline-none focus:border-orange-500"
+                                                            />
                                                         </div>
-                                                    ))}
+                                                        <div className="v-stack-sm" style={{ gap: '2px' }}>
+                                                            <label className="text-[10px] font-bold uppercase opacity-40 ml-1">Comida</label>
+                                                            <select
+                                                                value={analyzedMeal.mealType || 'snack'}
+                                                                onChange={(e) => setAnalyzedMeal({ ...analyzedMeal, mealType: e.target.value as any })}
+                                                                className="bg-white/5 border border-white/10 rounded-xl p-3 font-bold focus:outline-none focus:border-orange-500"
+                                                            >
+                                                                <option value="breakfast">Desayuno</option>
+                                                                <option value="lunch">Almuerzo</option>
+                                                                <option value="dinner">Cena</option>
+                                                                <option value="snack">Snack</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="grid grid-cols-3 gap-2 mt-2">
+                                                        {[
+                                                            { l: 'P (g)', k: 'protein' },
+                                                            { l: 'C (g)', k: 'carbs' },
+                                                            { l: 'G (g)', k: 'fat' },
+                                                        ].map((m) => (
+                                                            <div key={m.l} className="v-stack-sm" style={{ gap: '2px' }}>
+                                                                <label className="text-[10px] font-bold uppercase opacity-40 text-center">{m.l}</label>
+                                                                <input
+                                                                    type="number"
+                                                                    value={(analyzedMeal as any)[m.k] || ''}
+                                                                    onChange={(e) => setAnalyzedMeal({ ...analyzedMeal, [m.k]: parseInt(e.target.value) || 0 })}
+                                                                    className="bg-white/5 border border-white/10 rounded-xl p-2 text-center text-sm focus:outline-none focus:border-orange-500 font-bold"
+                                                                />
+                                                            </div>
+                                                        ))}
+                                                    </div>
                                                 </div>
 
-                                                <div className="flex gap-3 mt-auto">
+                                                <div className="flex gap-2 mt-4">
                                                     <button
                                                         onClick={handleCloseModal}
-                                                        className="btn btn-secondary flex-1"
+                                                        className="flex-1 py-3 rounded-xl font-bold bg-white/5 hover:bg-white/10"
                                                     >
                                                         Cancelar
                                                     </button>
                                                     <button
                                                         onClick={handleConfirmMeal}
-                                                        className="btn btn-primary flex-1 shadow-glow"
+                                                        className="flex-2 py-3 rounded-xl font-bold bg-gradient-to-r from-orange-500 to-orange-600 shadow-lg shadow-orange-500/20"
                                                     >
-                                                        <Plus size={18} className="mr-2" />
-                                                        Agregar
+                                                        Confirmar
                                                     </button>
                                                 </div>
                                             </div>

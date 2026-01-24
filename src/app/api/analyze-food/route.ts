@@ -28,45 +28,54 @@ export async function POST(req: Request) {
         const base64Image = image.replace(/^data:image\/(png|jpeg|webp);base64,/, '');
 
         const genAI = new GoogleGenerativeAI(apiKey);
-        const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+        const model = genAI.getGenerativeModel({
+            model: 'gemini-1.5-flash',
+            generationConfig: {
+                responseMimeType: "application/json",
+            }
+        });
 
-        const prompt = `Analiza detalladamente esta imagen de comida. Identifica el plato principal y todos sus componentes visibles.
-        Estima el contenido nutricional total del plato.
-        Devuelve SOLO un objeto JSON válido (sin markdown, sin \`\`\`) con la siguiente estructura:
+        const prompt = `Analiza esta imagen de comida y devuelve exclusivamente un objeto JSON.
+        Identifica el plato y estima sus valores nutricionales.
+        
+        Estructura obligatoria:
         {
-            "name": "Nombre descriptivo del plato",
-            "calories": número_estimado_calorías,
-            "protein": número_estimado_proteínas_gramos,
-            "carbs": número_estimado_carbohidratos_gramos,
-            "fat": número_estimado_grasas_gramos,
-            "mealType": "breakfast" | "lunch" | "dinner" | "snack" (basa tu elección en el tipo de comida y la hora típica de consumo)
+            "name": "Nombre descriptivo",
+            "calories": número,
+            "protein": número,
+            "carbs": número,
+            "fat": número,
+            "mealType": "breakfast" | "lunch" | "dinner" | "snack"
         }`;
 
+        console.log('--- Sending request to Gemini ---');
         const result = await model.generateContent([
-            prompt,
             {
                 inlineData: {
                     data: base64Image,
                     mimeType: 'image/jpeg',
                 },
             },
+            prompt,
         ]);
 
         const response = await result.response;
         const text = response.text();
-
-        // Clean up text if it contains markdown code blocks
-        const cleanedText = text.replace(/```json/g, '').replace(/```/g, '').trim();
+        console.log('--- Gemini Response Received ---');
+        console.log('Text content:', text);
 
         try {
-            const data = JSON.parse(cleanedText);
+            const data = JSON.parse(text);
             return NextResponse.json(data);
         } catch (e) {
-            console.error('Failed to parse Gemini response:', text);
-            return NextResponse.json(
-                { error: 'Failed to parse AI response' },
-                { status: 500 }
-            );
+            console.error('JSON Parse Error:', e);
+            // Fallback: try to find JSON in text if it returned markdown
+            const jsonMatch = text.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+                const data = JSON.parse(jsonMatch[0]);
+                return NextResponse.json(data);
+            }
+            throw new Error('AI returned invalid format');
         }
 
     } catch (error: any) {
