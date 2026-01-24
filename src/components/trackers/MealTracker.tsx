@@ -56,23 +56,50 @@ export function MealTracker() {
             const reader = new FileReader();
             reader.onload = async (event) => {
                 try {
-                    const photoData = event.target?.result as string;
-                    const analyzed = await analyzePhoto(photoData);
+                    const originalBase64 = event.target?.result as string;
+
+                    // Client-side resizing to reduce payload size
+                    const resizedBase64 = await resizeImage(originalBase64);
+
+                    const analyzed = await analyzePhoto(resizedBase64);
                     setAnalyzedMeal(analyzed);
                     setIsAnalyzing(false);
                 } catch (error) {
                     console.error('Error analyzing photo:', error);
                     setIsAnalyzing(false);
-                    alert('Error al analizar la imagen. Por favor intenta de nuevo o usa la búsqueda manual.');
-                    setInputMode('search');
+                    alert('Error al analizar la imagen. Por favor intenta de nuevo.');
                 }
             };
             reader.readAsDataURL(file);
         } catch (error) {
             console.error('Error reading file:', error);
             setIsAnalyzing(false);
-            alert('Error al leer el archivo. Por favor intenta de nuevo.');
+            alert('Error al leer el archivo.');
         }
+    };
+
+    // Helper to resize image
+    const resizeImage = (base64Str: string, maxWidth = 800): Promise<string> => {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.src = base64Str;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxWidth) {
+                    height *= maxWidth / width;
+                    width = maxWidth;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx?.drawImage(img, 0, 0, width, height);
+                resolve(canvas.toDataURL('image/jpeg', 0.7)); // Compress to JPEG 70%
+            };
+        });
     };
 
     const handleBarcodeDetected = async (code: string) => {
