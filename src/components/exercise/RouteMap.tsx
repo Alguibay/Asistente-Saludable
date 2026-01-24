@@ -8,6 +8,8 @@ interface RouteMapProps {
     height?: string;
 }
 
+import { DARK_MODE_TILE_URL, DARK_MODE_TILE_ATTRIBUTION } from '@/lib/mapStyles';
+
 export function RouteMap({ coordinates, isLive = false, height = '300px' }: RouteMapProps) {
     const mapRef = useRef<any>(null);
     const polylineRef = useRef<any>(null);
@@ -38,9 +40,10 @@ export function RouteMap({ coordinates, isLive = false, height = '300px' }: Rout
                 attributionControl: false,
             }).setView([0, 0], 13);
 
-            // Add tile layer
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            // Add tile layer (Dark Mode)
+            L.tileLayer(DARK_MODE_TILE_URL, {
                 maxZoom: 19,
+                attribution: DARK_MODE_TILE_ATTRIBUTION,
             }).addTo(map);
 
             mapRef.current = map;

@@ -22,10 +22,28 @@ export default function LoginPage() {
     const handleGoogleLogin = async () => {
         setIsLoading(true);
         try {
+            // Get the current origin
+            // On Netlify, this should be the https URL
+            let origin = typeof window !== 'undefined' ? window.location.origin : '';
+
+            // Force HTTPS if not localhost (Netlify sometimes reports http internally or proxies)
+            if (origin && !origin.includes('localhost') && !origin.startsWith('https')) {
+                origin = origin.replace('http:', 'https:');
+            }
+
+            const callbackUrl = `${origin}/auth/callback`;
+
+            console.log('🔐 Initiating Google Login');
+            console.log('📍 Redirect URL:', callbackUrl);
+
             const { error } = await supabase.auth.signInWithOAuth({
                 provider: 'google',
                 options: {
-                    redirectTo: `${window.location.origin}/auth/callback`,
+                    redirectTo: callbackUrl,
+                    queryParams: {
+                        access_type: 'offline',
+                        prompt: 'consent',
+                    },
                 },
             });
             if (error) throw error;

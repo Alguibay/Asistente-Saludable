@@ -144,8 +144,8 @@ export function ActivityTracker() {
                                     whileTap={{ scale: 0.95 }}
                                     onClick={() => setSelectedType(activity.type)}
                                     className={`p-4 rounded-2xl transition-all ${selectedType === activity.type
-                                            ? 'bg-white/20 border-2'
-                                            : 'bg-white/5 border-2 border-transparent'
+                                        ? 'bg-white/20 border-2'
+                                        : 'bg-white/5 border-2 border-transparent'
                                         }`}
                                     style={{
                                         borderColor: selectedType === activity.type ? activity.color : 'transparent',
@@ -219,7 +219,7 @@ export function ActivityTracker() {
                     />
 
                     {/* Control Buttons */}
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-3 mb-4">
                         <motion.button
                             whileTap={{ scale: 0.95 }}
                             onClick={activeTracking.isPaused ? handleResume : handlePause}
@@ -246,6 +246,18 @@ export function ActivityTracker() {
                             <Square size={24} className="text-red-400" />
                             <span className="font-bold">Detener</span>
                         </motion.button>
+                    </div>
+
+                    {/* DEV TOOLS: Simulation */}
+                    <div className="p-4 border border-dashed border-white/10 rounded-xl bg-black/20">
+                        <p className="text-[10px] uppercase tracking-widest opacity-40 mb-2 text-center">Modo Pruebas</p>
+                        <button
+                            onClick={() => gpsService.simulateRoute()}
+                            className="w-full py-3 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-2"
+                        >
+                            <span>🧪</span>
+                            Simular Caminata (100m + Ruido)
+                        </button>
                     </div>
                 </>
             )}

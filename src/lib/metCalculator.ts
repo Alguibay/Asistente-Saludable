@@ -15,32 +15,32 @@ export function calculateActivityMET(
     switch (activityType) {
         case 'running':
             // Running MET values based on speed
-            if (speedKmh < 6) return 6.0; // Jogging, general
-            if (speedKmh < 8) return 8.3; // Running, 5 mph (8 km/h)
-            if (speedKmh < 10) return 9.8; // Running, 6 mph (9.7 km/h)
-            if (speedKmh < 12) return 11.0; // Running, 7 mph (11.3 km/h)
-            if (speedKmh < 14) return 11.5; // Running, 8 mph (12.9 km/h)
-            return 12.3; // Running, 9 mph (14.5 km/h)
+            if (speedKmh < 6) return 6.0; // Jogging
+            if (speedKmh < 8) return 8.3;
+            if (speedKmh < 10) return 9.8;
+            if (speedKmh < 12) return 11.0;
+            if (speedKmh < 14) return 11.5;
+            return 12.3;
 
         case 'walking':
-            // Walking MET values based on speed
-            if (speedKmh < 3) return 2.0; // Walking, very slow
-            if (speedKmh < 4) return 2.8; // Walking, slow (2.5 mph)
-            if (speedKmh < 5) return 3.5; // Walking, moderate (3.5 mph)
-            if (speedKmh < 6) return 4.3; // Walking, brisk (4 mph)
-            if (speedKmh < 7) return 5.0; // Walking, very brisk (4.5 mph)
-            return 7.0; // Walking, very fast (5 mph)
+            // User-defined MET values
+            // Walking (< 5.0 km/h): 3.5 MET
+            // Brisk Walking (5.0 - 6.5 km/h): 4.3 MET
+            // Very Fast Walking (> 6.5 km/h): 5.0 MET
+            if (speedKmh < 5.0) return 3.5;
+            if (speedKmh <= 6.5) return 4.3; // Using <= to cover the range exact boundary
+            return 5.0;
 
         case 'cycling':
             // Cycling MET values based on speed
-            if (speedKmh < 10) return 4.0; // Cycling, very light effort
-            if (speedKmh < 16) return 6.8; // Cycling, light effort (10-12 mph)
-            if (speedKmh < 20) return 8.0; // Cycling, moderate effort (12-14 mph)
-            if (speedKmh < 24) return 10.0; // Cycling, vigorous effort (14-16 mph)
-            return 12.0; // Cycling, racing (16+ mph)
+            if (speedKmh < 10) return 4.0;
+            if (speedKmh < 16) return 6.8;
+            if (speedKmh < 20) return 8.0;
+            if (speedKmh < 24) return 10.0;
+            return 12.0;
 
         default:
-            return 5.0; // Default moderate activity
+            return 3.5; // Default to walking base
     }
 }
 
