@@ -20,6 +20,22 @@ export function ActivityTracker() {
     const [selectedType, setSelectedType] = useState<'running' | 'walking' | 'cycling'>('running');
     const [stats, setStats] = useState({ duration: 0, distance: 0, speed: 0, calories: 0 });
     const [hasPermission, setHasPermission] = useState(false);
+    const [currentLocation, setCurrentLocation] = useState<{ lat: number; lng: number } | null>(null);
+
+    // Get current location on mount
+    useEffect(() => {
+        const getCurrentLocation = async () => {
+            try {
+                const position = await gpsService.getCurrentPosition();
+                setCurrentLocation({ lat: position.latitude, lng: position.longitude });
+                setHasPermission(true);
+            } catch (error) {
+                console.error('Error getting location:', error);
+            }
+        };
+
+        getCurrentLocation();
+    }, []);
 
     // Update stats every second when tracking
     useEffect(() => {
@@ -43,6 +59,7 @@ export function ActivityTracker() {
         gpsService.startTracking(
             (position) => {
                 addCoordinate(position.latitude, position.longitude);
+                setCurrentLocation({ lat: position.latitude, lng: position.longitude });
             },
             (error) => {
                 console.error('GPS error:', error);
@@ -94,10 +111,29 @@ export function ActivityTracker() {
         return `${(meters / 1000).toFixed(2)} km`;
     };
 
+    // Prepare coordinates for map preview
+    const previewCoordinates = currentLocation
+        ? [{ lat: currentLocation.lat, lng: currentLocation.lng, timestamp: new Date().toISOString() }]
+        : [];
+
     return (
         <div className="v-stack">
             {!activeTracking ? (
                 <>
+                    {/* Map Preview with Current Location */}
+                    {currentLocation && (
+                        <div className="v-stack">
+                            <h3 className="text-sm font-bold uppercase tracking-wider opacity-50 ml-1">
+                                Tu Ubicación Actual
+                            </h3>
+                            <RouteMap
+                                coordinates={previewCoordinates}
+                                isLive={false}
+                                height="200px"
+                            />
+                        </div>
+                    )}
+
                     {/* Activity Type Selector */}
                     <div className="glass-card">
                         <h3 className="text-lg font-bold mb-4">Tipo de Actividad</h3>
@@ -108,8 +144,8 @@ export function ActivityTracker() {
                                     whileTap={{ scale: 0.95 }}
                                     onClick={() => setSelectedType(activity.type)}
                                     className={`p-4 rounded-2xl transition-all ${selectedType === activity.type
-                                        ? 'bg-white/20 border-2'
-                                        : 'bg-white/5 border-2 border-transparent'
+                                            ? 'bg-white/20 border-2'
+                                            : 'bg-white/5 border-2 border-transparent'
                                         }`}
                                     style={{
                                         borderColor: selectedType === activity.type ? activity.color : 'transparent',
