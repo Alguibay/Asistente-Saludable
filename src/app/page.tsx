@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { WaterTracker } from '@/components/trackers/WaterTracker';
 import { SleepTracker } from '@/components/trackers/SleepTracker';
 import { MealTracker } from '@/components/trackers/MealTracker';
+import { ExerciseTracker } from '@/components/trackers/ExerciseTracker';
 import { Sparkles, TrendingUp } from 'lucide-react';
 import { useUserStore } from '@/stores/useUserStore';
 import { OnboardingModal } from '@/components/onboarding/OnboardingModal';
@@ -86,6 +87,7 @@ export default function Home() {
           <SleepTracker />
           <WaterTracker />
           <MealTracker />
+          <ExerciseTracker />
         </div>
       </section>
 
@@ -100,7 +102,7 @@ export default function Home() {
           <Sparkles size={18} className="text-primary-400" />
           Resumen de hoy
         </h3>
-        <div className="grid grid-cols-3 gap-4 text-center">
+        <div className="grid grid-cols-4 gap-4 text-center">
           <div className="v-stack-sm p-3 rounded-2xl bg-white/5">
             <span className="text-3xl">💤</span>
             <p className="text-xs font-bold uppercase tracking-tighter" style={{ color: 'var(--dark-600)' }}>Sueño</p>
@@ -112,6 +114,10 @@ export default function Home() {
           <div className="v-stack-sm p-3 rounded-2xl bg-white/5">
             <span className="text-3xl">🍽️</span>
             <p className="text-xs font-bold uppercase tracking-tighter" style={{ color: 'var(--dark-600)' }}>Comidas</p>
+          </div>
+          <div className="v-stack-sm p-3 rounded-2xl bg-white/5">
+            <span className="text-3xl">🔥</span>
+            <p className="text-xs font-bold uppercase tracking-tighter" style={{ color: 'var(--dark-600)' }}>Ejercicio</p>
           </div>
         </div>
       </motion.div>

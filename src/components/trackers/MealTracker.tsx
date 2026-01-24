@@ -51,19 +51,27 @@ export function MealTracker() {
 
         setInputMode('ai');
         setIsAnalyzing(true);
-        // setShowAddModal(true); // Already open? Or open it now
 
         try {
             const reader = new FileReader();
             reader.onload = async (event) => {
-                const photoData = event.target?.result as string;
-                const analyzed = await analyzePhoto(photoData);
-                setAnalyzedMeal(analyzed);
-                setIsAnalyzing(false);
+                try {
+                    const photoData = event.target?.result as string;
+                    const analyzed = await analyzePhoto(photoData);
+                    setAnalyzedMeal(analyzed);
+                    setIsAnalyzing(false);
+                } catch (error) {
+                    console.error('Error analyzing photo:', error);
+                    setIsAnalyzing(false);
+                    alert('Error al analizar la imagen. Por favor intenta de nuevo o usa la búsqueda manual.');
+                    setInputMode('search');
+                }
             };
             reader.readAsDataURL(file);
-        } catch {
+        } catch (error) {
+            console.error('Error reading file:', error);
             setIsAnalyzing(false);
+            alert('Error al leer el archivo. Por favor intenta de nuevo.');
         }
     };
 

@@ -74,3 +74,53 @@ export interface DbFoodLibrary {
     category: string | null;
     created_at: string;
 }
+
+export interface DbExerciseActivity {
+    id: string;
+    user_id: string;
+    activity_type: 'running' | 'walking' | 'cycling';
+    start_time: string;
+    end_time: string | null;
+    duration_seconds: number | null;
+    distance_meters: number | null;
+    avg_speed_kmh: number | null;
+    calories_burned: number | null;
+    route_coordinates: Array<{ lat: number; lng: number; timestamp: string }> | null;
+    date: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface DbGymExercise {
+    id: string;
+    name: string;
+    category: 'chest' | 'back' | 'legs' | 'shoulders' | 'arms' | 'core' | 'cardio';
+    met_value: number;
+    description: string | null;
+    created_at: string;
+}
+
+export interface DbGymSession {
+    id: string;
+    user_id: string;
+    start_time: string;
+    end_time: string | null;
+    total_calories: number;
+    date: string;
+    notes: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface DbGymSessionExercise {
+    id: string;
+    session_id: string;
+    exercise_id: string;
+    sets: number;
+    reps: number;
+    weight_kg: number | null;
+    duration_minutes: number | null;
+    calories_burned: number;
+    created_at: string;
+}
+

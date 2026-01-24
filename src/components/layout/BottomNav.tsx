@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Home, Droplets, Moon, UtensilsCrossed, User } from 'lucide-react';
+import { Home, Droplets, Moon, UtensilsCrossed, Dumbbell, User } from 'lucide-react';
 
 const navItems = [
     { href: '/', icon: Home, label: 'Inicio' },
     { href: '/water', icon: Droplets, label: 'Agua' },
     { href: '/sleep', icon: Moon, label: 'Sueño' },
     { href: '/meals', icon: UtensilsCrossed, label: 'Comidas' },
+    { href: '/exercise', icon: Dumbbell, label: 'Ejercicio' },
     { href: '/profile', icon: User, label: 'Perfil' },
 ];
 

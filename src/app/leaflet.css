@@ -1,0 +1,37 @@
+/* Leaflet Map Styles */
+@import 'leaflet/dist/leaflet.css';
+
+/* Fix for Leaflet in dark mode */
+.leaflet-container {
+    background: #1a1a1a;
+}
+
+.leaflet-tile-pane {
+    filter: brightness(0.8) contrast(1.1);
+}
+
+.leaflet-control-zoom a {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    backdrop-filter: blur(10px);
+    color: white !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.leaflet-control-zoom a:hover {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Custom marker pulse animation */
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.2);
+        opacity: 0.8;
+    }
+}

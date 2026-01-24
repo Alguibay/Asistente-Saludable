@@ -1,4 +1,4 @@
-import { supabase, DbUser, DbWaterEntry, DbSleepEntry, DbMealEntry, DbFoodLibrary } from './supabase';
+import { supabase, DbUser, DbWaterEntry, DbSleepEntry, DbMealEntry, DbFoodLibrary, DbExerciseActivity, DbGymExercise, DbGymSession, DbGymSessionExercise } from './supabase';
 
 // Get or create a device ID for anonymous users
 const getDeviceId = (): string => {
@@ -318,3 +318,228 @@ export const foodSync = {
         return data;
     }
 };
+
+// ==================== EXERCISE SYNC ====================
+export const exerciseSync = {
+    async getTodayActivities(): Promise<DbExerciseActivity[]> {
+        const today = new Date().toISOString().split('T')[0];
+        const user = await userSync.getOrCreateUser();
+        if (!user) return [];
+
+        const { data } = await supabase
+            .from('exercise_activities')
+            .select('*')
+            .eq('user_id', user.id)
+            .eq('date', today)
+            .order('start_time', { ascending: false });
+
+        return data || [];
+    },
+
+    async getActivities(startDate: string, endDate: string): Promise<DbExerciseActivity[]> {
+        const user = await userSync.getOrCreateUser();
+        if (!user) return [];
+
+        const { data } = await supabase
+            .from('exercise_activities')
+            .select('*')
+            .eq('user_id', user.id)
+            .gte('date', startDate)
+            .lte('date', endDate)
+            .order('start_time', { ascending: false });
+
+        return data || [];
+    },
+
+    async addActivity(activity: Omit<DbExerciseActivity, 'id' | 'user_id' | 'created_at' | 'updated_at'>): Promise<DbExerciseActivity | null> {
+        const user = await userSync.getOrCreateUser();
+        if (!user) return null;
+
+        const { data, error } = await supabase
+            .from('exercise_activities')
+            .insert({
+                user_id: user.id,
+                ...activity,
+            })
+            .select()
+            .single();
+
+        if (error) {
+            console.error('Error adding exercise activity:', error);
+            return null;
+        }
+
+        return data;
+    },
+
+    async deleteActivity(id: string): Promise<boolean> {
+        const { error } = await supabase
+            .from('exercise_activities')
+            .delete()
+            .eq('id', id);
+
+        return !error;
+    },
+
+    async getTodayCalories(): Promise<number> {
+        const activities = await this.getTodayActivities();
+        return activities.reduce((sum, activity) => sum + (activity.calories_burned || 0), 0);
+    },
+};
+
+// ==================== GYM SYNC ====================
+export const gymSync = {
+    async getExerciseCatalog(): Promise<DbGymExercise[]> {
+        const { data } = await supabase
+            .from('gym_exercises')
+            .select('*')
+            .order('category', { ascending: true })
+            .order('name', { ascending: true });
+
+        return data || [];
+    },
+
+    async searchExercises(query: string): Promise<DbGymExercise[]> {
+        const { data } = await supabase
+            .from('gym_exercises')
+            .select('*')
+            .ilike('name', `%${query}%`)
+            .limit(10);
+
+        return data || [];
+    },
+
+    async getExercisesByCategory(category: string): Promise<DbGymExercise[]> {
+        const { data } = await supabase
+            .from('gym_exercises')
+            .select('*')
+            .eq('category', category)
+            .order('name', { ascending: true });
+
+        return data || [];
+    },
+
+    async getTodaySession(): Promise<DbGymSession | null> {
+        const today = new Date().toISOString().split('T')[0];
+        const user = await userSync.getOrCreateUser();
+        if (!user) return null;
+
+        const { data } = await supabase
+            .from('gym_sessions')
+            .select('*')
+            .eq('user_id', user.id)
+            .eq('date', today)
+            .is('end_time', null)
+            .single();
+
+        return data;
+    },
+
+    async createSession(): Promise<DbGymSession | null> {
+        const today = new Date().toISOString().split('T')[0];
+        const user = await userSync.getOrCreateUser();
+        if (!user) return null;
+
+        const { data, error } = await supabase
+            .from('gym_sessions')
+            .insert({
+                user_id: user.id,
+                start_time: new Date().toISOString(),
+                date: today,
+                total_calories: 0,
+            })
+            .select()
+            .single();
+
+        if (error) {
+            console.error('Error creating gym session:', error);
+            return null;
+        }
+
+        return data;
+    },
+
+    async endSession(sessionId: string, totalCalories: number): Promise<DbGymSession | null> {
+        const { data, error } = await supabase
+            .from('gym_sessions')
+            .update({
+                end_time: new Date().toISOString(),
+                total_calories: totalCalories,
+                updated_at: new Date().toISOString(),
+            })
+            .eq('id', sessionId)
+            .select()
+            .single();
+
+        if (error) {
+            console.error('Error ending gym session:', error);
+            return null;
+        }
+
+        return data;
+    },
+
+    async addExerciseToSession(
+        sessionId: string,
+        exercise: Omit<DbGymSessionExercise, 'id' | 'session_id' | 'created_at'>
+    ): Promise<DbGymSessionExercise | null> {
+        const { data, error } = await supabase
+            .from('gym_session_exercises')
+            .insert({
+                session_id: sessionId,
+                ...exercise,
+            })
+            .select()
+            .single();
+
+        if (error) {
+            console.error('Error adding exercise to session:', error);
+            return null;
+        }
+
+        return data;
+    },
+
+    async getSessionExercises(sessionId: string): Promise<(DbGymSessionExercise & { exercise: DbGymExercise })[]> {
+        const { data } = await supabase
+            .from('gym_session_exercises')
+            .select(`
+                *,
+                exercise:gym_exercises(*)
+            `)
+            .eq('session_id', sessionId);
+
+        return data || [];
+    },
+
+    async getSessions(startDate: string, endDate: string): Promise<DbGymSession[]> {
+        const user = await userSync.getOrCreateUser();
+        if (!user) return [];
+
+        const { data } = await supabase
+            .from('gym_sessions')
+            .select('*')
+            .eq('user_id', user.id)
+            .gte('date', startDate)
+            .lte('date', endDate)
+            .order('start_time', { ascending: false });
+
+        return data || [];
+    },
+
+    async getTodayCalories(): Promise<number> {
+        const today = new Date().toISOString().split('T')[0];
+        const user = await userSync.getOrCreateUser();
+        if (!user) return 0;
+
+        const { data } = await supabase
+            .from('gym_sessions')
+            .select('total_calories')
+            .eq('user_id', user.id)
+            .eq('date', today);
+
+        if (!data || data.length === 0) return 0;
+        return data.reduce((sum, session) => sum + session.total_calories, 0);
+    },
+};
+

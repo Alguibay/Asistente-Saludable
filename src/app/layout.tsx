@@ -3,6 +3,7 @@ import { Outfit, Inter } from "next/font/google";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import "./globals.css";
+import "./leaflet.css";
 
 const outfit = Outfit({
   variable: "--font-outfit",
