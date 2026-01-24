@@ -28,7 +28,7 @@ export async function POST(req: Request) {
         const base64Image = image.replace(/^data:image\/(png|jpeg|webp);base64,/, '');
 
         const genAI = new GoogleGenerativeAI(apiKey);
-        const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+        const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
         const prompt = `Analiza detalladamente esta imagen de comida. Identifica el plato principal y todos sus componentes visibles.
         Estima el contenido nutricional total del plato.

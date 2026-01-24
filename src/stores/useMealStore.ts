@@ -95,13 +95,19 @@ export const useMealStore = create<MealState>()(
             // Real AI Vision Analysis using Gemini
             analyzePhoto: async (photoData: string): Promise<Partial<MealEntry>> => {
                 try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
+
                     const response = await fetch('/api/analyze-food', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                         },
                         body: JSON.stringify({ image: photoData }),
+                        signal: controller.signal,
                     });
+
+                    clearTimeout(timeoutId);
 
                     if (!response.ok) {
                         throw new Error('Failed to analyze image');
