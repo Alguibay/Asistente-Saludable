@@ -1,4 +1,4 @@
-import { supabase, DbUser, DbWaterEntry, DbSleepEntry, DbMealEntry, DbFoodLibrary, DbExerciseActivity, DbGymExercise, DbGymSession, DbGymSessionExercise } from './supabase';
+import { supabase, DbUser, DbWaterEntry, DbSleepEntry, DbMealEntry, DbFoodLibrary, DbExerciseActivity, DbGymExercise, DbGymSession, DbGymSessionExercise, DbWeightEntry } from './supabase';
 
 // Get or create a device ID for anonymous users
 const getDeviceId = (): string => {
@@ -540,6 +540,85 @@ export const gymSync = {
 
         if (!data || data.length === 0) return 0;
         return data.reduce((sum, session) => sum + session.total_calories, 0);
+    },
+};
+
+// ==================== WEIGHT SYNC ====================
+export const weightSync = {
+    async getTodayEntry(): Promise<DbWeightEntry | null> {
+        const today = new Date().toISOString().split('T')[0];
+        const user = await userSync.getOrCreateUser();
+        if (!user) return null;
+
+        const { data } = await supabase
+            .from('weight_entries')
+            .select('*')
+            .eq('user_id', user.id)
+            .eq('date', today)
+            .single();
+
+        return data;
+    },
+
+    async upsertEntry(weight: number, notes?: string): Promise<DbWeightEntry | null> {
+        const today = new Date().toISOString().split('T')[0];
+        const user = await userSync.getOrCreateUser();
+        if (!user) return null;
+
+        const { data, error } = await supabase
+            .from('weight_entries')
+            .upsert({
+                user_id: user.id,
+                date: today,
+                weight_kg: weight,
+                notes: notes || null,
+                updated_at: new Date().toISOString(),
+            }, {
+                onConflict: 'user_id,date'
+            })
+            .select()
+            .single();
+
+        if (error) {
+            console.error('Error upserting weight entry:', error);
+            return null;
+        }
+
+        return data;
+    },
+
+    async getWeekEntries(): Promise<DbWeightEntry[]> {
+        const user = await userSync.getOrCreateUser();
+        if (!user) return [];
+
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+
+        const { data } = await supabase
+            .from('weight_entries')
+            .select('*')
+            .eq('user_id', user.id)
+            .gte('date', weekAgo.toISOString().split('T')[0])
+            .order('date', { ascending: false });
+
+        return data || [];
+    },
+
+    async getMonthEntries(): Promise<DbWeightEntry[]> {
+        const user = await userSync.getOrCreateUser();
+        if (!user) return [];
+
+        const monthAgo = new Date();
+        monthAgo.setDate(monthAgo.getDate() - 30);
+
+        const { data } = await supabase
+            .from('weight_entries')
+            .select('*')
+            .eq('user_id', user.id)
+            .gte('date', monthAgo.toISOString().split('T')[0])
+            .order('date', { ascending: true });
+
+        return data || [];
     },
 };
 

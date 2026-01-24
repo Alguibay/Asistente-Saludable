@@ -6,6 +6,7 @@ import { WaterTracker } from '@/components/trackers/WaterTracker';
 import { SleepTracker } from '@/components/trackers/SleepTracker';
 import { MealTracker } from '@/components/trackers/MealTracker';
 import { ExerciseTracker } from '@/components/trackers/ExerciseTracker';
+import { WeightTracker } from '@/components/trackers/WeightTracker';
 import { Sparkles, TrendingUp } from 'lucide-react';
 import { useUserStore } from '@/stores/useUserStore';
 import { OnboardingModal } from '@/components/onboarding/OnboardingModal';
@@ -85,6 +86,7 @@ export default function Home() {
         <h2 className="text-xs font-bold uppercase tracking-widest opacity-50 ml-1">Tu Seguimiento</h2>
         <div className="v-stack">
           <SleepTracker />
+          <WeightTracker />
           <WaterTracker />
           <MealTracker />
           <ExerciseTracker />
