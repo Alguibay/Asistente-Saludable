@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/stores/useUserStore';
 import { useRouter } from 'next/navigation';
 import { LogIn, Github, Chrome, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
+import { APP_VERSION } from '@/lib/version';
 
 export default function LoginPage() {
     const [isLoading, setIsLoading] = useState(false);
@@ -147,6 +148,10 @@ export default function LoginPage() {
                         </div>
                     </div>
                 </div>
+
+                <p className="mt-8 text-center text-xs opacity-30">
+                    v{APP_VERSION}
+                </p>
             </motion.div>
         </div>
     );

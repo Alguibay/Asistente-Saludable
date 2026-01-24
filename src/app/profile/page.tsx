@@ -6,6 +6,7 @@ import { User, Settings, LogOut, Bell, Moon, Sun, Target, Shield, HelpCircle } f
 import { useUserStore } from '@/stores/useUserStore';
 import { Toggle } from '@/components/ui/Toggle';
 import { UserModal } from '@/components/ui/UserModal';
+import { APP_VERSION } from '@/lib/version';
 
 export default function ProfilePage() {
     const { profile, preferences, goals, updateProfile, setDarkMode, setNotifications } = useUserStore();
@@ -186,7 +187,7 @@ export default function ProfilePage() {
                 className="mt-6 text-center"
             >
                 <p className="text-sm" style={{ color: 'var(--dark-600)' }}>
-                    Asistente FIT v1.0.0
+                    Asistente FIT v{APP_VERSION}
                 </p>
                 <p className="text-xs mt-1" style={{ color: 'var(--dark-700)' }}>
                     Hecho con ❤️ para tu salud
